@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Sunucu TempMute & Yetkili Rehberi</title>
+<style>
+body{margin:0;background:#0f111a;color:#eef0f6;font-family:'Segoe UI',sans-serif;display:flex;min-height:100vh}
+aside{width:240px;background:#161925;padding:20px;border-right:1px solid #2c3246}
+.logo{font-size:20px;font-weight:bold;color:#a29bfe;margin-bottom:20px}
+.nav{padding:11px 12px;border-radius:6px;cursor:pointer;color:#8f96b2;margin-bottom:6px;font-weight:500}
+.nav:hover,.nav.active{background:#252a3d;color:#fff;border-left:3px solid #6c5ce7}
+main{flex:1;padding:30px;max-width:980px}
+.tab{display:none}.tab.active{display:block}
+h2{margin-top:0;border-bottom:1px solid #2c3246;padding-bottom:10px}
+.box{background:#1d2130;border:1px solid #6c5ce7;padding:18px;border-radius:8px;margin-bottom:20px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+input,select,button{padding:10px 14px;border-radius:6px;border:1px solid #2c3246;background:#0f111a;color:#fff;font-size:14px}
+button{background:#6c5ce7;border:none;cursor:pointer;font-weight:bold}
+button:hover{opacity:0.9}
+.out{margin-top:12px;padding:12px 15px;background:#0f111a;border:1px dashed #6c5ce7;display:flex;justify-content:space-between;align-items:center;font-family:monospace;font-size:15px;color:#a29bfe}
+table{width:100%;border-collapse:collapse;background:#1d2130;border-radius:8px;overflow:hidden}
+th,td{padding:14px;text-align:left;border-bottom:1px solid #2c3246;vertical-align:top}
+th{background:#161925;color:#a29bfe}
+.note{display:block;font-size:13px;color:#9aa1bd;margin-top:4px;line-height:1.4}
+.badge{padding:4px 8px;border-radius:4px;font-size:12px;font-weight:bold;white-space:nowrap}
+.b3{background:rgba(253,203,110,0.15);color:#fdcb6e}
+.b6{background:rgba(255,118,117,0.15);color:#ff7675}
+.b12{background:rgba(214,48,49,0.25);color:#ff5252}
+.card{background:#1d2130;padding:16px;border-radius:8px;margin-bottom:12px;border:1px solid #2c3246;line-height:1.5}
+.qbtn{display:block;width:100%;text-align:left;background:#0f111a;border:1px solid #2c3246;margin:8px 0}
+.qbtn:hover{border-color:#6c5ce7}
+</style>
+</head>
+<body>
+<aside>
+<div class="logo">🔇 MUTE REHBERİ</div>
+<div class="nav active" id="n1" onclick="ac('t1','n1')">📋 Tüm Mute Süreleri</div>
+<div class="nav" id="n2" onclick="ac('t2','n2')">📌 İşlem Kuralları</div>
+<div class="nav" id="n3" onclick="ac('t3','n3')">🎯 Rehber Testi</div>
+</aside>
+<main>
+<div id="t1" class="tab active">
+<h2>Mute Cezaları & Hızlı TempMute Oluşturucu</h2>
+<div class="box">
+<div class="row">
+<input id="p" placeholder="Oyuncu adı yaz..." oninput="yaz()">
+<select id="s" onchange="yaz()">
+<option value="3h Yetkili ekibine hakaret">Yetkili ekibine hakaret (3h)</option>
+<option value="3h Cinsel içerikli sohbet">Cinsel içerikli sohbet (3h)</option>
+<option value="3h Irkçılık, din ve siyaset">Irkçılık, din ve siyaset (3h)</option>
+<option value="3h Link paylaşımı (URL)">Link paylaşımı (3h)</option>
+<option value="3h Yetkili gibi davranma">Yetkili gibi davranma (3h)</option>
+<option value="6h Küfür / kısaltması ve iması">Küfür / kısaltması ve iması (6h)</option>
+<option value="12h Ailevi küfür / kısaltması ve iması">Ailevi küfür / kısaltması ve iması (12h)</option>
+</select>
+</div>
+<div class="out"><span id="cmd">/tempmute Oyuncu 3h Yetkili ekibine hakaret</span><button onclick="kopyala()">Kopyala</button></div>
+</div>
+<table>
+<tr><th>İhlal Başlığı & Kontrol Notu</th><th>Süre</th><th>Seç</th></tr>
+<tr>
+<td><b>Yetkili ekibine hakaret</b><span class="note">Mesajın yetkiliyi hedef aldığını ve hedef kişinin rolünü doğrula. Oyuncuya hakaret başlığından ayrılır.</span></td>
+<td><span class="badge b3">3 saat (3h)</span></td>
+<td><button onclick="sec('3h Yetkili ekibine hakaret')">Seç</button></td>
+</tr>
+<tr>
+<td><b>Cinsel içerikli sohbet</b><span class="note">Cinsel içerikli mesajı çevresindeki konuşmayla değerlendir. Uygunsuz oyuncu adı için ayrıca özel isim kuralına bak.</span></td>
+<td><span class="badge b3">3 saat (3h)</span></td>
+<td><button onclick="sec('3h Cinsel içerikli sohbet')">Seç</button></td>
+</tr>
+<tr>
+<td><b>Irkçılık, din ve siyaset ile ilgili sohbet</b><span class="note">İfadeyi bağlamıyla incele. Bir kimlik veya topluluk adının tek başına geçmesi ırkçılığı kanıtlamaz. Dinî / millî değerlere hakaret varsa üst yetkililere ilet.</span></td>
+<td><span class="badge b3">3 saat (3h)</span></td>
+<td><button onclick="sec('3h Irkçılık, din ve siyaset')">Seç</button></td>
+</tr>
+<tr>
+<td><b>Link paylaşımı (URL)</b><span class="note">Paylaşılan adresi ve bağlamı kontrol et. Başka sunucu reklamı veya sunucu adı paylaşımı için 24 saatlik özel reklam kuralına bak.</span></td>
+<td><span class="badge b3">3 saat (3h)</span></td>
+<td><button onclick="sec('3h Link paylaşımı (URL)')">Seç</button></td>
+</tr>
+<tr>
+<td><b>Yetkili gibi davranma</b><span class="note">Yetkisi olmadığı hâlde kendini yetkili olarak tanıtma. Sözü gerçekten söyleyen kişinin rolünü doğrula.</span></td>
+<td><span class="badge b3">3 saat (3h)</span></td>
+<td><button onclick="sec('3h Yetkili gibi davranma')">Seç</button></td>
+</tr>
+<tr>
+<td><b>Küfür / kısaltması ve iması</b><span class="note">Açık küfür, kısaltma ve ima bu başlıktadır. Aile bireylerini hedef alan küfür için ayrı 12 saatlik başlık vardır.</span></td>
+<td><span class="badge b6">6 saat (6h)</span></td>
+<td><button onclick="sec('6h Küfür / kısaltması ve iması')">Seç</button></td>
+</tr>
+<tr>
+<td><b>Ailevi küfür / kısaltması ve iması</b><span class="note">Aile bireylerini hedef alan küfür, kısaltma ve ima. Hedefi ve önceki mesajları birlikte kaydet.</span></td>
+<td><span class="badge b12">12 saat (12h)</span></td>
+<td><button onclick="sec('12h Ailevi küfür / kısaltması ve iması')">Seç</button></td>
+</tr>
+</table>
+</div>
+<div id="t2" class="tab">
+<h2>Yetkili Kontrol & Kayıt Kuralları</h2>
+<div class="card"><b>1. Bağlam ve Rol Doğrulama:</b> Yetkiliye hakaret veya yetkili gibi davranma durumlarında mutlaka kişinin rolünü doğrula. Irkçılık/din/siyaset mesajlarını tek kelimeye göre değil, konuşmanın tamamına bakarak değerlendir.</div>
+<div class="card"><b>2. Özel Kurallara Yönlendirme:</b> Başka sunucu reklamı varsa 3 saatlik link kuralı yerine <b>24 saatlik özel reklam kuralını</b> uygula. Dinî ve millî değerlere hakaret varsa üst yetkililere bildir.</div>
+<div class="card"><b>3. Kanıt Kaydı:</b> Özellikle 12 saatlik ailevi küfür cezalarında hedefi ve önceki mesajları birlikte ekran görüntüsü olarak kaydet.</div>
+</div>
+<div id="t3" class="tab">
+<h2>Rehber Mute Bilgi Testi</h2>
+<div class="card" id="qbox"></div>
+</div>
+</main>
+<script>
+function ac(t,n){
+document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+document.querySelectorAll('.nav').forEach(x=>x.classList.remove('active'));
+document.getElementById(t).classList.add('active');
+document.getElementById(n).classList.add('active');
+}
+function yaz(){
+var o=document.getElementById('p').value.trim()||'Oyuncu';
+var c=document.getElementById('s').value;
+document.getElementById('cmd').innerText='/tempmute '+o+' '+c;
+}
+function sec(v){document.getElementById('s').value=v;yaz();document.getElementById('p').focus();}
+function kopyala(){
+var t=document.getElementById('cmd').innerText;
+navigator.clipboard.writeText(t);
+alert('Kopyalandı: '+t);
+}
+var s=[
+{q:'1. Yetkili ekibine hakaret veya yetkili gibi davranma cezası kaç saattir?',a:['3 saat (3h)','6 saat (6h)','12 saat (12h)'],d:0},
+{q:'2. Açık küfür, kısaltması ve iması kaç saat mute gerektirir?',a:['3 saat (3h)','6 saat (6h)','12 saat (12h)'],d:1},
+{q:'3. Ailevi küfür, kısaltması ve iması kaç saat mute gerektirir?',a:['3 saat (3h)','6 saat (6h)','12 saat (12h)'],d:2},
+{q:'4. Link paylaşımında (URL) başka sunucu reklamı yapılıyorsa hangi kurala bakılır?',a:['3 saatlik normal link kuralı','24 saatlik özel reklam kuralı','6 saatlik küfür kuralı'],d:1}
+],i=0,puan=0;
+function test(){
+var b=document.getElementById('qbox');
+if(i>=s.length){b.innerHTML='<h3>Test Bitti! Skorun: '+puan+'/'+s.length+'</h3><button onclick="i=0;puan=0;test()">Tekrar Çöz</button>';return;}
+var h='<h3>'+s[i].q+'</h3>';
+for(var k=0;k<3;k++)h+='<button class="qbtn" onclick="cevap('+k+')">'+s[i].a[k]+'</button>';
+b.innerHTML=h;
+}
+function cevap(k){if(k===s[i].d)puan++;i++;test();}
+test();
+</script>
+</body>
+</html>
